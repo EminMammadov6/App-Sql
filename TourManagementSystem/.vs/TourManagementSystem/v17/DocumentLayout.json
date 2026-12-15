@@ -3,16 +3,28 @@
   "WorkspaceRootPath": "C:\\Users\\user\\Desktop\\App-Sql\\TourManagementSystem\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{0FDBFC70-30CF-4B55-B078-452212F15E37}|Domain\\Domain.csproj|c:\\users\\user\\desktop\\app-sql\\tourmanagementsystem\\domain\\models\\tour.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{0FDBFC70-30CF-4B55-B078-452212F15E37}|Domain\\Domain.csproj|solutionrelative:domain\\models\\tour.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{0FDE853D-3E8B-4752-A19A-563157536129}|TourManagementSystem\\TourManagementSystem.csproj|c:\\users\\user\\desktop\\app-sql\\tourmanagementsystem\\tourmanagementsystem\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{0FDE853D-3E8B-4752-A19A-563157536129}|TourManagementSystem\\TourManagementSystem.csproj|solutionrelative:tourmanagementsystem\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8D7E761F-4095-4E4A-BAC5-5E176338F1F3}|Repository\\Repository.csproj|c:\\users\\user\\desktop\\app-sql\\tourmanagementsystem\\repository\\data\\appdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{8D7E761F-4095-4E4A-BAC5-5E176338F1F3}|Repository\\Repository.csproj|solutionrelative:repository\\data\\appdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0FDBFC70-30CF-4B55-B078-452212F15E37}|Domain\\Domain.csproj|c:\\users\\user\\desktop\\app-sql\\tourmanagementsystem\\domain\\models\\baseentity.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{0FDBFC70-30CF-4B55-B078-452212F15E37}|Domain\\Domain.csproj|solutionrelative:domain\\models\\baseentity.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{0FDBFC70-30CF-4B55-B078-452212F15E37}|Domain\\Domain.csproj|c:\\users\\user\\desktop\\app-sql\\tourmanagementsystem\\domain\\models\\booking.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{0FDBFC70-30CF-4B55-B078-452212F15E37}|Domain\\Domain.csproj|solutionrelative:domain\\models\\booking.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{0FDBFC70-30CF-4B55-B078-452212F15E37}|Domain\\Domain.csproj|c:\\users\\user\\desktop\\app-sql\\tourmanagementsystem\\domain\\models\\baseentity.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{0FDBFC70-30CF-4B55-B078-452212F15E37}|Domain\\Domain.csproj|solutionrelative:domain\\models\\baseentity.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{0FDBFC70-30CF-4B55-B078-452212F15E37}|Domain\\Domain.csproj|c:\\users\\user\\desktop\\app-sql\\tourmanagementsystem\\domain\\models\\user.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{0FDBFC70-30CF-4B55-B078-452212F15E37}|Domain\\Domain.csproj|solutionrelative:domain\\models\\user.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0FDBFC70-30CF-4B55-B078-452212F15E37}|Domain\\Domain.csproj|c:\\users\\user\\desktop\\app-sql\\tourmanagementsystem\\domain\\models\\tour.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{0FDBFC70-30CF-4B55-B078-452212F15E37}|Domain\\Domain.csproj|solutionrelative:domain\\models\\tour.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -27,25 +39,64 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\user\\Desktop\\App-Sql\\TourManagementSystem\\TourManagementSystem\\Program.cs",
+              "RelativeDocumentMoniker": "TourManagementSystem\\Program.cs",
+              "ToolTip": "C:\\Users\\user\\Desktop\\App-Sql\\TourManagementSystem\\TourManagementSystem\\Program.cs",
+              "RelativeToolTip": "TourManagementSystem\\Program.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-15T09:01:01.589Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "AppDbContext.cs",
+              "DocumentMoniker": "C:\\Users\\user\\Desktop\\App-Sql\\TourManagementSystem\\Repository\\Data\\AppDbContext.cs",
+              "RelativeDocumentMoniker": "Repository\\Data\\AppDbContext.cs",
+              "ToolTip": "C:\\Users\\user\\Desktop\\App-Sql\\TourManagementSystem\\Repository\\Data\\AppDbContext.cs",
+              "RelativeToolTip": "Repository\\Data\\AppDbContext.cs",
+              "ViewState": "AgIAAA0AAAAAAAAAAAAQwCoAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-15T08:19:58.027Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "User.cs",
+              "DocumentMoniker": "C:\\Users\\user\\Desktop\\App-Sql\\TourManagementSystem\\Domain\\Models\\User.cs",
+              "RelativeDocumentMoniker": "Domain\\Models\\User.cs",
+              "ToolTip": "C:\\Users\\user\\Desktop\\App-Sql\\TourManagementSystem\\Domain\\Models\\User.cs",
+              "RelativeToolTip": "Domain\\Models\\User.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA0AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-15T08:09:54.298Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
               "Title": "Tour.cs",
               "DocumentMoniker": "C:\\Users\\user\\Desktop\\App-Sql\\TourManagementSystem\\Domain\\Models\\Tour.cs",
               "RelativeDocumentMoniker": "Domain\\Models\\Tour.cs",
               "ToolTip": "C:\\Users\\user\\Desktop\\App-Sql\\TourManagementSystem\\Domain\\Models\\Tour.cs",
               "RelativeToolTip": "Domain\\Models\\Tour.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAABRAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-14T11:35:17.971Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 3,
               "Title": "Booking.cs",
               "DocumentMoniker": "C:\\Users\\user\\Desktop\\App-Sql\\TourManagementSystem\\Domain\\Models\\Booking.cs",
               "RelativeDocumentMoniker": "Domain\\Models\\Booking.cs",
               "ToolTip": "C:\\Users\\user\\Desktop\\App-Sql\\TourManagementSystem\\Domain\\Models\\Booking.cs",
               "RelativeToolTip": "Domain\\Models\\Booking.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAQAAAAFAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAASAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-14T11:34:47.792Z",
               "EditorCaption": ""
@@ -58,7 +109,7 @@
               "RelativeDocumentMoniker": "Domain\\Models\\BaseEntity.cs",
               "ToolTip": "C:\\Users\\user\\Desktop\\App-Sql\\TourManagementSystem\\Domain\\Models\\BaseEntity.cs",
               "RelativeToolTip": "Domain\\Models\\BaseEntity.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAA/AAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAAFAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-14T11:33:46.632Z",
               "EditorCaption": ""
