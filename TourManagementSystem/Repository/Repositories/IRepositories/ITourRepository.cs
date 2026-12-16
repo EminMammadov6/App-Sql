@@ -1,13 +1,24 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿
+
+using Domain.Models;
 
 namespace Repository.Repositories.IRepositories
 {
-    internal interface ITourRepository
-    {
-        public void AddTour();
+    public interface ITourRepository : IBaseRepository<Tour> 
+    {   
+        List<Tour> SearchTours(string keyword);
+
+        List<Tour> FilterTours(
+            string? destination,
+            DateTime? startDate,
+            DateTime? endDate,
+            decimal? minPrice,
+            decimal? maxPrice,
+            bool isAscending);
+
+        int? GetAvailableSeats(int tourId);
+
+        List<(string Name, int TotalBookedSeats)> GetMostBookedTours(int topCount);
+
     }
 }

@@ -1,12 +1,18 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿
+
+using Domain.Models;
 
 namespace Repository.Repositories.IRepositories
 {
-    internal interface IBaseRepository
+    public interface IBaseRepository<T> where T : BaseEntity
     {
+        void Create(T entity);
+        List<T> GetAll(params string[] includes);
+        T? GetById(int id,params string[] includes);
+        void Delete(T entity);
+        void Update(T entity);
+
+
+
     }
 }
