@@ -17,6 +17,7 @@
         public const string TourHasBookings = "Rezervasiyası olan tur silinə bilməz.";
         public const string InvalidTopCount = "Nəticə sayı müsbət olmalıdır.";
         public const string CapacityExceeded = "Tutum rezervasiya edilmiş yer sayından az ola bilməz.";
+        public const string KeywordRequired = "Axtarış sözü boş ola bilməz.";
 
 
         public const string BookingNotFound = "Rezervasiya tapılmadı.";
