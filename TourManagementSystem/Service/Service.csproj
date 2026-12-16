@@ -8,9 +8,7 @@
 
   <ItemGroup>
     <Folder Include="Helpers\Constants\" />
-    <Folder Include="Helpers\Enums\" />
     <Folder Include="Helpers\Extensions\" />
-    <Folder Include="Helpers\Exceptions\" />
   </ItemGroup>
 
   <ItemGroup>
