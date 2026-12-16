@@ -22,6 +22,11 @@ namespace Repository.Data
                 .HasPrecision(10, 2);
 
             modelBuilder.Entity<User>()
+                .Property(u => u.Email)
+                .HasMaxLength(254)
+                .UseCollation("Latin1_General_100_CI_AS");
+
+            modelBuilder.Entity<User>()
                 .HasIndex(u => u.Email)
                 .IsUnique();
         }
@@ -30,7 +35,7 @@ namespace Repository.Data
         public DbSet<Booking> Bookings { get; set; } = null!;
          public DbSet<User> Users { get; set; } = null!;
 
-        override protected void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+       protected  override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder.UseSqlServer("Server=(localdb)\\MSSQLLocalDB;" +
                 "Database=TourReservation;" +
