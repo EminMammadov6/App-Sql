@@ -24,6 +24,7 @@
         public const string CustomerNameRequired = "Müştərinin adı boş ola bilməz.";
         public const string InvalidSeatCount = "Yer sayı müsbət olmalıdır.";
         public const string NotEnoughSeats = "Kifayət qədər boş yer yoxdur.";
+        public const string InvalidBookingStatus = "Rezervasiya statusu yanlışdır.";
 
 
         public const string FullNameRequired = "Ad və soyad boş ola bilməz.";
