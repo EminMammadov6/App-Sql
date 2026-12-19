@@ -22,8 +22,13 @@ namespace Service.Helpers.Validations
 
             if (tour.Price <= 0)
             {
-                throw new ValidationException(
-                    ExceptionMessages.InvalidPrice);
+                if (tour.Price <= 0 ||
+      tour.Price > 99999999.99m ||
+      decimal.Round(tour.Price, 2) != tour.Price)
+                {
+                    throw new ValidationException(
+                        ExceptionMessages.InvalidPrice);
+                }
             }
 
             if (tour.Capacity <= 0)

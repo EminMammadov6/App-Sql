@@ -23,7 +23,7 @@ namespace Repository.Repositories
             }
             if (endDate.HasValue)
             {
-                query = query.Where(t => t.StartDate <= endDate.Value);
+                query = query.Where(t => t.StartDate.Date <= endDate.Value.Date);
             }
             if (minPrice.HasValue)
             {
