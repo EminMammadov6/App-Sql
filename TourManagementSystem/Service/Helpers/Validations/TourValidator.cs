@@ -20,15 +20,12 @@ namespace Service.Helpers.Validations
                     ExceptionMessages.DestinationRequired);
             }
 
-            if (tour.Price <= 0)
+            if (tour.Price <= 0 ||
+                tour.Price > 99999999.99m ||
+               decimal.Round(tour.Price, 2) != tour.Price)
             {
-                if (tour.Price <= 0 ||
-      tour.Price > 99999999.99m ||
-      decimal.Round(tour.Price, 2) != tour.Price)
-                {
-                    throw new ValidationException(
-                        ExceptionMessages.InvalidPrice);
-                }
+                throw new ValidationException(
+                    ExceptionMessages.InvalidPrice);
             }
 
             if (tour.Capacity <= 0)
