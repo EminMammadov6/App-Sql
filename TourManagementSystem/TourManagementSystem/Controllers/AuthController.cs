@@ -1,7 +1,9 @@
 ﻿
 using Domain.Models;
+using Service.Helpers.Constants;
 using Service.Helpers.Enums;
 using Service.Helpers.Exceptions;
+using Service.Helpers.Validations;
 using Service.Services.IServices;
 using TourManagementSystem.Helpers;
 
@@ -37,7 +39,12 @@ namespace TourManagementSystem.Controllers
                             break;
 
                         case AuthMenu.Login:
-                            return Login();
+                            User? user = Login();
+                            if (user != null)
+                            {
+                                return user;
+                            }
+                            break;
 
                         case AuthMenu.Exit:
                             return null;
@@ -64,34 +71,86 @@ namespace TourManagementSystem.Controllers
             Console.WriteLine();
             Console.WriteLine("=== Qeydiyyat ===");
 
-            string fullName = ConsoleHelper.ReadString("Ad və soyad: ");
-            string email = ConsoleHelper.ReadString("E-poçt: ");
-            string password = ConsoleHelper.ReadPassword("Şifrə: ");
+            string fullName = ConsoleHelper.ReadValidated(
+                () => ConsoleHelper.ReadString("Ad və soyad: "),
+                UserValidator.ValidateFullName);
 
-            string confirmPassword = ConsoleHelper.ReadPassword(
-                "Şifrəni təkrar daxil edin: ");
+            string email = ReadRegistrationEmail();
 
-            _authService.Register(
-                fullName, email, password, confirmPassword);
+            string password = ConsoleHelper.ReadValidated(
+                () => ConsoleHelper.ReadPassword("Şifrə: "),
+                UserValidator.ValidatePassword);
+
+            string confirmPassword = ConsoleHelper.ReadValidated(
+                () => ConsoleHelper.ReadPassword("Şifrəni təkrar daxil edin: "),
+                value => UserValidator.ValidateConfirmPassword(password, value));
+
+            while (true)
+            {
+                try
+                {
+                    _authService.Register(fullName, email, password, confirmPassword);
+                    break;
+                }
+                catch (ValidationException ex) when (ex.Message == ExceptionMessages.EmailAlreadyExists)
+                {
+                    ConsoleHelper.WriteError(ex.Message);
+                    email = ReadRegistrationEmail();
+                }
+            }
 
             ConsoleHelper.WriteSuccess(
                 "Qeydiyyat tamamlandı. İndi sistemə daxil ola bilərsiniz.");
         }
 
-        private User Login()
+        private string ReadRegistrationEmail()
+        {
+            return ConsoleHelper.ReadValidated(
+                () => ConsoleHelper.ReadString("E-poçt: "),
+                _authService.CheckEmail);
+        }
+
+        private User? Login()
         {
             Console.WriteLine();
             Console.WriteLine("=== Giriş ===");
 
-            string email = ConsoleHelper.ReadString("E-poçt: ");
-            string password = ConsoleHelper.ReadPassword("Şifrə: ");
+            while (true)
+            {
+                string email = ConsoleHelper.ReadValidated(
+                    () => ConsoleHelper.ReadString("E-poçt (0 - Geri): "), value =>
+                    {
+                        if (value.Trim() != "0")
+                        {
+                            UserValidator.ValidateEmail(value);
+                        }
+                    });
 
-            User user = _authService.Login(email, password);
+                if (email.Trim() == "0")
+                {
+                    return null;
+                }
 
-            ConsoleHelper.WriteSuccess(
-                $"Xoş gəldiniz, {user.FullName}!");
+                string password = ConsoleHelper.ReadValidated(
+                    () => ConsoleHelper.ReadPassword("Şifrə: "), value =>
+                    {
+                        if (string.IsNullOrWhiteSpace(value))
+                        {
+                            throw new ValidationException(ExceptionMessages.InvalidCredentials);
+                        }
+                    });
 
-            return user;
+                try
+                {
+                    User user = _authService.Login(email, password);
+                    ConsoleHelper.WriteSuccess($"Xoş gəldiniz, {user.FullName}!");
+                    return user;
+                }
+                catch (ValidationException ex)
+                {
+                    ConsoleHelper.WriteError(ex.Message);
+                }
+            }
         }
     }
 }

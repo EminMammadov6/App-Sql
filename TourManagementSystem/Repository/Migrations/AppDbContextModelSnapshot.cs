@@ -46,6 +46,10 @@ namespace Repository.Migrations
                     b.Property<int>("TourId")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("TourId");

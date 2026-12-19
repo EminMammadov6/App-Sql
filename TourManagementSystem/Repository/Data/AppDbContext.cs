@@ -17,6 +17,10 @@ namespace Repository.Data
                 .HasForeignKey(b => b.TourId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            modelBuilder.Entity<Booking>()
+                .Property(b => b.UnitPrice)
+                .HasPrecision(10, 2);
+
             modelBuilder.Entity<Tour>()
                 .Property(t => t.Price)
                 .HasPrecision(10, 2);

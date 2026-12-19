@@ -19,6 +19,7 @@ namespace Service.Services
         public void Create(Tour tour)
         {
             TourValidator.Validate(tour);
+            TourValidator.ValidateNewTourStartDate(tour.StartDate);
 
             tour.Name = tour.Name.Trim();
             tour.Destination = tour.Destination.Trim();
@@ -80,6 +81,18 @@ namespace Service.Services
             return availableSeats.Value;
         }
 
+        public decimal GetCurrentPrice(int tourId)
+        {
+            TourValidator.ValidateId(tourId);
+            return _tourRepository.GetCurrentPrice(tourId)
+                ?? throw new NotFoundException(ExceptionMessages.TourNotFound);
+        }
+
+        public Dictionary<int, decimal> GetBookingTotals(int[] tourIds)
+        {
+            return _tourRepository.GetBookingTotals(tourIds);
+        }
+
         public Tour GetById(int id)
         {
             TourValidator.ValidateId(id);
@@ -102,8 +115,7 @@ namespace Service.Services
         {
             if (string.IsNullOrWhiteSpace(keyword))
             {
-                throw new ValidationException(
-                    ExceptionMessages.KeywordRequired);
+                return GetAll();
             }
 
             return _tourRepository.SearchTours(keyword.Trim());
@@ -111,16 +123,46 @@ namespace Service.Services
 
         public void Update(Tour tour)
         {
-            TourValidator.ValidateId(tour.Id);
+            Tour existingTour = GetForUpdate(tour.Id);
+            SaveUpdate(existingTour, tour, trimText: true);
+        }
 
-            var existingTour = _tourRepository.GetForUpdate(tour.Id);
-
-            if (existingTour == null)
+        public bool UpdateFields(int id, string? name, string? destination,
+            DateTime? startDate, decimal? price, int? capacity)
+        {
+            Tour current = GetForUpdate(id);
+            Tour updated = new Tour
             {
-                throw new NotFoundException(
-                    ExceptionMessages.TourNotFound);
+                Id = id,
+                Name = string.IsNullOrWhiteSpace(name) ? current.Name : name.Trim(),
+                Destination = string.IsNullOrWhiteSpace(destination) ? current.Destination : destination.Trim(),
+                StartDate = startDate ?? current.StartDate,
+                Price = price ?? current.Price,
+                Capacity = capacity ?? current.Capacity
+            };
+
+            if (updated.Name == current.Name &&
+                updated.Destination == current.Destination &&
+                updated.StartDate == current.StartDate &&
+                updated.Price == current.Price &&
+                updated.Capacity == current.Capacity)
+            {
+                return false;
             }
 
+            SaveUpdate(current, updated, trimText: false);
+            return true;
+        }
+
+        private Tour GetForUpdate(int id)
+        {
+            TourValidator.ValidateId(id);
+            return _tourRepository.GetForUpdate(id)
+                ?? throw new NotFoundException(ExceptionMessages.TourNotFound);
+        }
+
+        private void SaveUpdate(Tour existingTour, Tour tour, bool trimText)
+        {
             TourValidator.Validate(tour);
 
             int bookedSeats = _tourRepository
@@ -132,8 +174,8 @@ namespace Service.Services
                     ExceptionMessages.CapacityExceeded);
             }
 
-            existingTour.Name = tour.Name.Trim();
-            existingTour.Destination = tour.Destination.Trim();
+            existingTour.Name = trimText ? tour.Name.Trim() : tour.Name;
+            existingTour.Destination = trimText ? tour.Destination.Trim() : tour.Destination;
             existingTour.Price = tour.Price;
             existingTour.Capacity = tour.Capacity;
             existingTour.StartDate = tour.StartDate;

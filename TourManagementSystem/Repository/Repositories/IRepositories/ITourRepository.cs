@@ -20,6 +20,8 @@ namespace Repository.Repositories.IRepositories
             bool isAscending);
 
         int? GetAvailableSeats(int tourId);
+        decimal? GetCurrentPrice(int tourId);
+        Dictionary<int, decimal> GetBookingTotals(int[] tourIds);
 
         List<(string Name, int TotalBookedSeats)> GetMostBookedTours(int topCount);
 

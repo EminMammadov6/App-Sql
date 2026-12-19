@@ -12,6 +12,9 @@ namespace Domain.Models
 
         public string  CustomerName { get; set; } = string.Empty;
         public int SeatCount { get; set; } 
+        public decimal UnitPrice { get; set; }
+        public decimal TotalPrice => UnitPrice * SeatCount;
+
         public BookingStatus Status { get; set; } = BookingStatus.Active;
         public Tour Tour { get; set; } = null!;
 

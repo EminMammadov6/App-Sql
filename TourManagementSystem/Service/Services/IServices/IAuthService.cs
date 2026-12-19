@@ -10,6 +10,8 @@ namespace Service.Services.IServices
             string password,
             string confirmPassword);
 
+        void CheckEmail(string email);
+
         User Login(string email, string password);
     }
 }

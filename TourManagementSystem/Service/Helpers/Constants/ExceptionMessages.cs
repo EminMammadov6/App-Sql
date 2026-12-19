@@ -12,8 +12,11 @@
         public const string TourNotFound = "Tur tapılmadı.";
         public const string TourNameRequired = "Turun adı boş ola bilməz.";
         public const string DestinationRequired = "İstiqamət boş ola bilməz.";
+        public const string PastTourStartDate = "Turun başlama tarixi bugündən əvvəl ola bilməz.";
         public const string InvalidPrice =
        "Qiymət 0.01 ilə 99999999.99 AZN arasında olmalı və ən çox 2 onluq rəqəm saxlamalıdır.";
+        public const string InvalidFilterPrice =
+            "Filtr qiyməti 0 ilə 99999999.99 AZN arasında olmalı və ən çox 2 onluq rəqəm saxlamalıdır.";
         public const string InvalidCapacity = "Tutum müsbət olmalıdır.";
         public const string TourHasBookings = "Rezervasiyası olan tur silinə bilməz.";
         public const string InvalidTopCount = "Nəticə sayı müsbət olmalıdır.";

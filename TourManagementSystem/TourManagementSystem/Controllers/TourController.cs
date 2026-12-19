@@ -1,6 +1,8 @@
 ﻿using Domain.Models;
+using Service.Helpers.Constants;
 using Service.Helpers.Enums;
 using Service.Helpers.Exceptions;
+using Service.Helpers.Validations;
 using Service.Services.IServices;
 using TourManagementSystem.Helpers;
 
@@ -23,7 +25,8 @@ namespace TourManagementSystem.Controllers
                 {
                     ShowMenu();
 
-                    int choice = ConsoleHelper.ReadInt("Seçiminiz: ");
+                    int choice = ConsoleHelper.ReadOptionalInt(
+                        "Seçiminiz (Enter - Hamısı): ") ?? (int)TourMenu.GetAll;
 
                     switch ((TourMenu)choice)
                     {
@@ -80,6 +83,10 @@ namespace TourManagementSystem.Controllers
                 {
                     ConsoleHelper.WriteError(ex.Message);
                 }
+                catch (OperationCanceledException)
+                {
+                    ConsoleHelper.WriteError("Əməliyyat ləğv edildi.");
+                }
                 catch (EndOfStreamException)
                 {
                     return;
@@ -103,25 +110,43 @@ namespace TourManagementSystem.Controllers
             Console.WriteLine("0. Əsas menyuya qayıt");
         }
 
-        private Tour ReadTour()
+        private Tour ReadNewTour()
         {
             Tour tour = new Tour();
 
-            tour.Name = ConsoleHelper.ReadString("Turun adı: ");
+            tour.Name = ConsoleHelper.ReadRequiredString(
+                "Turun adı: ", ExceptionMessages.TourNameRequired);
 
-            tour.Destination = ConsoleHelper.ReadString("İstiqamət: ");
+            tour.Destination = ConsoleHelper.ReadRequiredString(
+                "İstiqamət: ", ExceptionMessages.DestinationRequired);
 
-            tour.StartDate = ConsoleHelper.ReadDate(
-                "Başlama tarixi (dd.MM.yyyy): ");
+            tour.StartDate = ConsoleHelper.ReadValidated(
+                () => ConsoleHelper.ReadDate("Başlama tarixi (dd.MM.yyyy): "),
+                TourValidator.ValidateNewTourStartDate);
 
-            tour.Price = ConsoleHelper.ReadDecimal("Qiymət (AZN): ");
+            tour.Price = ConsoleHelper.ReadValidated(
+                () => ConsoleHelper.ReadDecimal("Qiymət (AZN): "),
+                TourValidator.ValidatePrice);
 
-            tour.Capacity = ConsoleHelper.ReadInt("Ümumi yer sayı: ");
+            tour.Capacity = ConsoleHelper.ReadPositiveInt(
+                "Ümumi yer sayı: ", ExceptionMessages.InvalidCapacity);
 
             return tour;
         }
 
-        private void PrintTour(Tour tour)
+        private int? ReadOptionalCapacity()
+        {
+            return ConsoleHelper.ReadValidated(
+                () => ConsoleHelper.ReadOptionalInt("Ümumi yer sayı: "), capacity =>
+                {
+                    if (capacity <= 0)
+                    {
+                        throw new ValidationException(ExceptionMessages.InvalidCapacity);
+                    }
+                });
+        }
+
+        private void PrintTour(Tour tour, decimal? bookingTotal = null)
         {
             Console.WriteLine(
                 $"ID: {tour.Id} | {tour.Name} | {tour.Destination}");
@@ -130,6 +155,11 @@ namespace TourManagementSystem.Controllers
                 $"Tarix: {tour.StartDate:dd.MM.yyyy} | " +
                 $"Qiymət: {tour.Price:F2} AZN | " +
                 $"Tutum: {tour.Capacity}");
+
+            if (bookingTotal.HasValue)
+            {
+                Console.WriteLine($"Aktiv rezervasiyaların ümumi məbləği: {bookingTotal.Value:F2} AZN");
+            }
 
             Console.WriteLine();
         }
@@ -142,15 +172,18 @@ namespace TourManagementSystem.Controllers
                 return;
             }
 
+            int[] tourIds = tours.Select(t => t.Id).ToArray();
+            var totals = _tourService.GetBookingTotals(tourIds);
+
             foreach (Tour tour in tours)
             {
-                PrintTour(tour);
+                PrintTour(tour, totals.GetValueOrDefault(tour.Id));
             }
         }
 
         private void Create()
         {
-            Tour tour = ReadTour();
+            Tour tour = ReadNewTour();
 
             _tourService.Create(tour);
 
@@ -166,41 +199,65 @@ namespace TourManagementSystem.Controllers
 
         private void GetById()
         {
-            int id = ConsoleHelper.ReadInt("Turun ID-si: ");
+            List<Tour> tours = ConsoleHelper.ReadById(
+                "Turun ID-si", id => new List<Tour> { _tourService.GetById(id) }, _tourService.GetAll);
 
-            Tour tour = _tourService.GetById(id);
-
-            PrintTour(tour);
+            PrintTours(tours);
         }
 
         private void Update()
         {
-            int id = ConsoleHelper.ReadInt(
-                "Yenilənəcək turun ID-si: ");
-
-            Tour existingTour = _tourService.GetById(id);
+            Tour existingTour = ConsoleHelper.ReadById(
+                "Yenilənəcək turun ID-si", _tourService.GetById);
 
             Console.WriteLine("Hazırkı məlumatlar:");
 
             PrintTour(existingTour);
 
-            Console.WriteLine("Bütün sahələri yenidən daxil edin.");
+            Console.WriteLine("Saxlamaq istədiyiniz sahələri Enter ilə keçin.");
 
-            Tour updatedTour = ReadTour();
+            string name = ConsoleHelper.ReadString("Turun adı: ");
+            string destination = ConsoleHelper.ReadString("İstiqamət: ");
+            DateTime? startDate = ConsoleHelper.ReadOptionalDate("Başlama tarixi (dd.MM.yyyy): ");
+            decimal? price = ConsoleHelper.ReadValidated(
+                () => ConsoleHelper.ReadOptionalDecimal("Qiymət (AZN): "), value =>
+                {
+                    if (value.HasValue)
+                    {
+                        TourValidator.ValidatePrice(value.Value);
+                    }
+                });
+            int? capacity = ReadOptionalCapacity();
 
-            updatedTour.Id = id;
+            while (true)
+            {
+                try
+                {
+                    bool changed = _tourService.UpdateFields(
+                        existingTour.Id, name, destination, startDate, price, capacity);
 
-            _tourService.Update(updatedTour);
-
-            ConsoleHelper.WriteSuccess("Tur yeniləndi.");
+                    if (changed)
+                    {
+                        ConsoleHelper.WriteSuccess("Tur yeniləndi.");
+                    }
+                    else
+                    {
+                        Console.WriteLine("Heç nə dəyişilmədi.");
+                    }
+                    return;
+                }
+                catch (ValidationException ex) when (ex.Message == ExceptionMessages.CapacityExceeded)
+                {
+                    ConsoleHelper.WriteError(ex.Message);
+                    capacity = ReadOptionalCapacity();
+                }
+            }
         }
 
         private void Delete()
         {
-            int id = ConsoleHelper.ReadInt(
-                "Silinəcək turun ID-si: ");
-
-            Tour tour = _tourService.GetById(id);
+            Tour tour = ConsoleHelper.ReadById(
+                "Silinəcək turun ID-si", _tourService.GetById);
 
             PrintTour(tour);
 
@@ -213,7 +270,7 @@ namespace TourManagementSystem.Controllers
                 return;
             }
 
-            _tourService.Delete(id);
+            _tourService.Delete(tour.Id);
 
             ConsoleHelper.WriteSuccess("Tur silindi.");
         }
@@ -221,7 +278,7 @@ namespace TourManagementSystem.Controllers
         private void SearchTours()
         {
             string keyword = ConsoleHelper.ReadString(
-                "Turun adı və ya istiqaməti: ");
+                "Turun adı və ya istiqaməti (Enter - Hamısı): ");
 
             List<Tour> tours = _tourService.SearchTours(keyword);
 
@@ -239,14 +296,16 @@ namespace TourManagementSystem.Controllers
             DateTime? startDate = ConsoleHelper.ReadOptionalDate(
                 "İlk tarix (dd.MM.yyyy): ");
 
-            DateTime? endDate = ConsoleHelper.ReadOptionalDate(
-                "Son tarix (dd.MM.yyyy): ");
+            DateTime? endDate = ConsoleHelper.ReadEndDate(
+                "Son tarix (dd.MM.yyyy): ", startDate);
 
-            decimal? minPrice = ConsoleHelper.ReadOptionalDecimal(
-                "Minimum qiymət: ");
+            decimal? minPrice = ConsoleHelper.ReadValidated(
+                () => ConsoleHelper.ReadOptionalDecimal("Minimum qiymət: "),
+                TourValidator.ValidateFilterPrice);
 
-            decimal? maxPrice = ConsoleHelper.ReadOptionalDecimal(
-                "Maksimum qiymət: ");
+            decimal? maxPrice = ConsoleHelper.ReadValidated(
+                () => ConsoleHelper.ReadOptionalDecimal("Maksimum qiymət: "),
+                value => TourValidator.ValidateMaxPrice(value, minPrice));
 
             Console.WriteLine("Qiymətə görə sıralama:");
 
@@ -265,9 +324,8 @@ namespace TourManagementSystem.Controllers
 
         private void GetAvailableSeats()
         {
-            int id = ConsoleHelper.ReadInt("Turun ID-si: ");
-
-            int availableSeats = _tourService.GetAvailableSeats(id);
+            int availableSeats = ConsoleHelper.ReadById(
+                "Turun ID-si", _tourService.GetAvailableSeats);
 
             Console.WriteLine(
                 $"Boş yerlərin sayı: {availableSeats}");
@@ -275,8 +333,10 @@ namespace TourManagementSystem.Controllers
 
         private void GetMostBookedTours()
         {
-            int topCount = ConsoleHelper.ReadInt(
-                "İlk neçə turu göstərək? ");
+            int topCount = ConsoleHelper.ReadValidated(
+                () => ConsoleHelper.ReadOptionalInt("İlk neçə turu göstərək? (Enter - Hamısı): ")
+                    ?? int.MaxValue,
+                TourValidator.ValidateTopCount);
 
             var tours = _tourService.GetMostBookedTours(topCount);
 

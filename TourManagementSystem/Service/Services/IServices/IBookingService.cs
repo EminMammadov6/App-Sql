@@ -5,6 +5,8 @@ namespace Service.Services.IServices
 {
     public interface IBookingService
     {
+        int? GetBookableSeats(int tourId, Booking? existingBooking = null);
+
         void Create(Booking booking);
 
         List<Booking> GetAll();
@@ -13,9 +15,13 @@ namespace Service.Services.IServices
 
         void Update(Booking booking);
 
+        bool UpdateFields(int id, int? tourId, string? customerName, int? seatCount);
+
         void Delete(int id);
 
         List<Booking> GetBookingsByTour(int tourId);
+
+        decimal GetTourTotal(int tourId);
 
         List<Booking> SearchBookings(string customerName);
 

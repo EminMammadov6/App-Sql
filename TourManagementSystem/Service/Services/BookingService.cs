@@ -31,14 +31,9 @@ namespace Service.Services
         public void Create(Booking booking)
         {
             BookingValidator.Validate(booking);
-            var availableSeats = _tourService
-                .GetAvailableSeats(booking.TourId);
+            ValidateSeatAvailability(booking);
 
-            if (booking.SeatCount > availableSeats)
-            {
-                throw new ValidationException(
-                    ExceptionMessages.NotEnoughSeats);
-            }
+            booking.UnitPrice = _tourService.GetCurrentPrice(booking.TourId);
             booking.CustomerName = booking.CustomerName.Trim();
             booking.Status =BookingStatus.Active;
             booking.CreatedAt = DateTime.Now;
@@ -50,6 +45,38 @@ namespace Service.Services
             var booking = GetById(id);
             _bookingRepository.Delete(booking);
 
+        }
+
+        public int? GetBookableSeats(int tourId, Booking? existingBooking = null)
+        {
+            int availableSeats = _tourService.GetAvailableSeats(tourId);
+
+            if (existingBooking == null)
+            {
+                return availableSeats;
+            }
+
+            if (existingBooking.Status != BookingStatus.Active)
+            {
+                return null;
+            }
+
+            if (existingBooking.TourId == tourId)
+            {
+                availableSeats += existingBooking.SeatCount;
+            }
+
+            return availableSeats;
+        }
+
+        private void ValidateSeatAvailability(Booking booking, Booking? existingBooking = null)
+        {
+            int? availableSeats = GetBookableSeats(booking.TourId, existingBooking);
+
+            if (availableSeats.HasValue && booking.SeatCount > availableSeats.Value)
+            {
+                throw new ValidationException(ExceptionMessages.NotEnoughSeats);
+            }
         }
 
         public List<Booking> FilterBookings(
@@ -78,6 +105,19 @@ namespace Service.Services
             return _bookingRepository.GetBookingsByTour(tourId);
         }
 
+        public decimal GetTourTotal(int tourId)
+        {
+            BookingValidator.ValidateId(tourId);
+            var totals = _tourService.GetBookingTotals(new[] { tourId });
+
+            if (!totals.TryGetValue(tourId, out decimal total))
+            {
+                throw new NotFoundException(ExceptionMessages.TourNotFound);
+            }
+
+            return total;
+        }
+
         public Booking GetById(int id)
         {
             BookingValidator.ValidateId(id);
@@ -95,8 +135,7 @@ namespace Service.Services
         {
             if (string.IsNullOrWhiteSpace(customerName))
             {
-                throw new ValidationException(
-                    ExceptionMessages.CustomerNameRequired);
+                return GetAll();
             }
             return _bookingRepository
                 .SearchBookings(customerName.Trim());
@@ -104,37 +143,52 @@ namespace Service.Services
 
         public void Update(Booking booking)
         {
-            BookingValidator.ValidateId(booking.Id);
+            Booking current = GetForUpdate(booking.Id);
+            SaveUpdate(current, booking);
+        }
 
-            var existingBooking = _bookingRepository
-                .GetForUpdate(booking.Id);
-
-            if (existingBooking == null)
+        public bool UpdateFields(int id, int? tourId, string? customerName, int? seatCount)
+        {
+            Booking current = GetForUpdate(id);
+            Booking updated = new Booking
             {
-                throw new NotFoundException(
-                    ExceptionMessages.BookingNotFound);
+                Id = id,
+                TourId = tourId ?? current.TourId,
+                CustomerName = string.IsNullOrWhiteSpace(customerName)
+                    ? current.CustomerName
+                    : customerName.Trim(),
+                SeatCount = seatCount ?? current.SeatCount
+            };
+
+            if (updated.TourId == current.TourId &&
+                updated.CustomerName == current.CustomerName &&
+                updated.SeatCount == current.SeatCount)
+            {
+                return false;
             }
 
+            SaveUpdate(current, updated, trimName: false);
+            return true;
+        }
+
+        private Booking GetForUpdate(int id)
+        {
+            BookingValidator.ValidateId(id);
+            return _bookingRepository.GetForUpdate(id)
+                ?? throw new NotFoundException(ExceptionMessages.BookingNotFound);
+        }
+
+        private void SaveUpdate(Booking existingBooking, Booking booking, bool trimName = true)
+        {
             BookingValidator.Validate(booking);
+            ValidateSeatAvailability(booking, existingBooking);
 
-            int availableSeats = _tourService
-                .GetAvailableSeats(booking.TourId);
-
-            if (existingBooking.Status == BookingStatus.Active)
+            if (existingBooking.TourId != booking.TourId)
             {
-                if (existingBooking.TourId == booking.TourId)
-                {
-                    availableSeats += existingBooking.SeatCount;
-                }
-
-                if (booking.SeatCount > availableSeats)
-                {
-                    throw new ValidationException(
-                        ExceptionMessages.NotEnoughSeats);
-                }
+                existingBooking.UnitPrice = _tourService.GetCurrentPrice(booking.TourId);
             }
 
-            existingBooking.CustomerName = booking.CustomerName.Trim();
+            existingBooking.CustomerName = trimName ? booking.CustomerName.Trim() : booking.CustomerName;
             existingBooking.SeatCount = booking.SeatCount;
             existingBooking.TourId = booking.TourId;
 

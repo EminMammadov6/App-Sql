@@ -8,7 +8,7 @@ namespace Service.Helpers.Validations
 {
     public static class UserValidator
     {
-        private static void ValidateFullName(string fullName)
+        public static void ValidateFullName(string fullName)
         {
             if (string.IsNullOrWhiteSpace(fullName))
             {
@@ -28,7 +28,7 @@ namespace Service.Helpers.Validations
             }
 
         }
-        private static void ValidateEmail(string email)
+        public static void ValidateEmail(string email)
         {
             if (string.IsNullOrWhiteSpace(email))
             {
@@ -82,7 +82,7 @@ namespace Service.Helpers.Validations
                 }
             }
         }
-        private static void ValidatePassword(string password)
+        public static void ValidatePassword(string password)
         {
             if (string.IsNullOrWhiteSpace(password))
             {
@@ -100,7 +100,7 @@ namespace Service.Helpers.Validations
                     ExceptionMessages.WeakPassword);
             }
         }
-        private static void ValidateConfirmPassword(
+        public static void ValidateConfirmPassword(
     string password,
     string confirmPassword)
         {

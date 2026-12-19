@@ -26,6 +26,12 @@ namespace Service.Services
 
 
 
+        public void CheckEmail(string email)
+        {
+            UserValidator.ValidateEmail(email);
+            EnsureEmailAvailable(email.Trim().ToLowerInvariant());
+        }
+
         public User Login(string email, string password)
         {
             UserValidator.ValidateLogin(email, password);
@@ -60,11 +66,8 @@ namespace Service.Services
                 fullName = fullName.Trim();
                 email = email.Trim().ToLowerInvariant();
 
-                var existingUser = _userRepository.GetByEmail(email);
-                if (existingUser != null)
-                {
-                    throw new ValidationException(ExceptionMessages.EmailAlreadyExists);
-                }
+                EnsureEmailAvailable(email);
+
                 User user = new User
                 {
                     FullName = fullName.Trim(),
@@ -73,6 +76,14 @@ namespace Service.Services
 
                 user.PasswordHash = _passwordHasher.HashPassword(user, password);
                 _userRepository.Create(user);
+            }
+        }
+
+        private void EnsureEmailAvailable(string email)
+        {
+            if (_userRepository.GetByEmail(email) != null)
+            {
+                throw new ValidationException(ExceptionMessages.EmailAlreadyExists);
             }
         }
     }

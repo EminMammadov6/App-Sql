@@ -20,19 +20,43 @@ namespace Service.Helpers.Validations
                     ExceptionMessages.DestinationRequired);
             }
 
-            if (tour.Price <= 0 ||
-                tour.Price > 99999999.99m ||
-               decimal.Round(tour.Price, 2) != tour.Price)
-            {
-                throw new ValidationException(
-                    ExceptionMessages.InvalidPrice);
-            }
+            ValidatePrice(tour.Price);
 
             if (tour.Capacity <= 0)
             {
                 throw new ValidationException(
                     ExceptionMessages.InvalidCapacity);
             }
+        }
+
+        public static void ValidateNewTourStartDate(DateTime startDate)
+        {
+            if (startDate.Date < DateTime.Today)
+            {
+                throw new ValidationException(ExceptionMessages.PastTourStartDate);
+            }
+        }
+
+        public static void ValidatePrice(decimal price)
+        {
+            if (price <= 0 || !IsPriceInRange(price))
+            {
+                throw new ValidationException(ExceptionMessages.InvalidPrice);
+            }
+        }
+
+        public static void ValidateFilterPrice(decimal? price)
+        {
+            if (price.HasValue && !IsPriceInRange(price.Value))
+            {
+                throw new ValidationException(ExceptionMessages.InvalidFilterPrice);
+            }
+        }
+
+        private static bool IsPriceInRange(decimal price)
+        {
+            return price >= 0 && price <= 99999999.99m &&
+                decimal.Round(price, 2) == price;
         }
 
         public static void ValidateFilter(
@@ -47,6 +71,14 @@ namespace Service.Helpers.Validations
                 throw new ValidationException(
                     ExceptionMessages.InvalidDateRange);
             }
+
+            ValidateFilterPrice(minPrice);
+            ValidateMaxPrice(maxPrice, minPrice);
+        }
+
+        public static void ValidateMaxPrice(decimal? maxPrice, decimal? minPrice)
+        {
+            ValidateFilterPrice(maxPrice);
 
             if (minPrice.HasValue && maxPrice.HasValue &&
                 minPrice.Value > maxPrice.Value)

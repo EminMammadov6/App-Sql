@@ -69,6 +69,28 @@ namespace Repository.Repositories
 
         }
 
+        public decimal? GetCurrentPrice(int tourId)
+        {
+            return _dbSet
+                .Where(t => t.Id == tourId)
+                .Select(t => (decimal?)t.Price)
+                .SingleOrDefault();
+        }
+
+        public Dictionary<int, decimal> GetBookingTotals(int[] tourIds)
+        {
+            return _dbSet
+                .Where(t => tourIds.Contains(t.Id))
+                .Select(t => new
+                {
+                    t.Id,
+                    Total = t.Bookings
+                        .Where(b => b.Status == BookingStatus.Active)
+                        .Sum(b => b.UnitPrice * b.SeatCount)
+                })
+                .ToDictionary(t => t.Id, t => t.Total);
+        }
+
         public int? GetAvailableSeats(int tourId)
         {
             return _dbSet

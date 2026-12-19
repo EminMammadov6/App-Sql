@@ -1,4 +1,6 @@
-﻿using System.Globalization;
+﻿using Service.Helpers.Constants;
+using Service.Helpers.Exceptions;
+using System.Globalization;
 using System.Text;
 
 namespace TourManagementSystem.Helpers
@@ -19,11 +21,101 @@ namespace TourManagementSystem.Helpers
             return input;
         }
 
+        public static T ReadValidated<T>(Func<T> read, Action<T> validate)
+        {
+            while (true)
+            {
+                T value = read();
+
+                try
+                {
+                    validate(value);
+                    return value;
+                }
+                catch (ValidationException ex)
+                {
+                    WriteError(ex.Message);
+                }
+            }
+        }
+
+        public static string ReadRequiredString(string message, string errorMessage)
+        {
+            return ReadValidated(() => ReadString(message), value =>
+            {
+                if (string.IsNullOrWhiteSpace(value))
+                {
+                    throw new ValidationException(errorMessage);
+                }
+            });
+        }
+
+        public static int ReadPositiveInt(string message, string errorMessage)
+        {
+            return ReadValidated(() => ReadInt(message), value =>
+            {
+                if (value <= 0)
+                {
+                    throw new ValidationException(errorMessage);
+                }
+            });
+        }
+
+        public static T ReadById<T>(string label, Func<int, T> find, Func<T>? getAll = null)
+        {
+            while (true)
+            {
+                int? input = getAll == null
+                    ? ReadInt($"{label} (0 - Geri): ")
+                    : ReadOptionalInt($"{label} (Enter - Hamısı, 0 - Geri): ");
+
+                if (!input.HasValue && getAll != null)
+                {
+                    return getAll();
+                }
+
+                int id = input.GetValueOrDefault();
+
+                if (id == 0)
+                {
+                    throw new OperationCanceledException();
+                }
+
+                try
+                {
+                    return find(id);
+                }
+                catch (Exception ex) when (ex is ValidationException or NotFoundException)
+                {
+                    WriteError(ex.Message);
+                }
+            }
+        }
+
         public static int ReadInt(string message)
         {
             while (true)
             {
+                int? value = ReadOptionalInt(message);
+                if (value.HasValue)
+                {
+                    return value.Value;
+                }
+
+                WriteError("Düzgün tam ədəd daxil edin.");
+            }
+        }
+
+        public static int? ReadOptionalInt(string message)
+        {
+            while (true)
+            {
                 string input = ReadString(message);
+
+                if (string.IsNullOrWhiteSpace(input))
+                {
+                    return null;
+                }
 
                 if (int.TryParse(input, out int result))
                 {
@@ -124,6 +216,18 @@ namespace TourManagementSystem.Helpers
             }
         }
 
+        public static DateTime? ReadEndDate(string message, DateTime? startDate)
+        {
+            return ReadValidated(() => ReadOptionalDate(message), endDate =>
+            {
+                if (startDate.HasValue && endDate.HasValue &&
+                    startDate.Value.Date > endDate.Value.Date)
+                {
+                    throw new ValidationException(ExceptionMessages.InvalidDateRange);
+                }
+            });
+        }
+
         public static string ReadPassword(string message)
         {
             Console.Write(message);
@@ -165,7 +269,7 @@ namespace TourManagementSystem.Helpers
                 Console.WriteLine("1. ASC - Artan sıra");
                 Console.WriteLine("2. DESC - Azalan sıra");
 
-                int choice = ReadInt("Seçiminizi daxil edin: ");
+                int choice = ReadOptionalInt("Seçiminiz (Enter - Artan sıra): ") ?? 1;
 
                 if (choice == 1)
                 {
