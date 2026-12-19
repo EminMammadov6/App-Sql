@@ -113,24 +113,24 @@ namespace Service.Services
         public void Update(Tour tour)
         {
             TourValidator.ValidateId(tour.Id);
-            TourValidator.Validate(tour);
 
-            var existingTour = _tourRepository.GetById(
-              tour.Id, nameof(Tour.Bookings));
+            var existingTour = _tourRepository.GetForUpdate(tour.Id);
 
             if (existingTour == null)
             {
-                throw new NotFoundException(ExceptionMessages.TourNotFound);
-
+                throw new NotFoundException(
+                    ExceptionMessages.TourNotFound);
             }
 
-            int bookedSeats = existingTour.Bookings
-                .Where(b => b.Status == BookingStatus.Active)
-                .Sum(b => b.SeatCount);
+            TourValidator.Validate(tour);
+
+            int bookedSeats = _tourRepository
+                .GetBookedSeats(tour.Id);
 
             if (tour.Capacity < bookedSeats)
             {
-                throw new ValidationException(ExceptionMessages.CapacityExceeded);
+                throw new ValidationException(
+                    ExceptionMessages.CapacityExceeded);
             }
 
             existingTour.Name = tour.Name.Trim();
@@ -140,8 +140,6 @@ namespace Service.Services
             existingTour.StartDate = tour.StartDate;
 
             _tourRepository.Update(existingTour);
-
-
         }
     }
 }

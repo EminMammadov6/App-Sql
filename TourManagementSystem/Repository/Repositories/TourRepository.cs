@@ -1,4 +1,5 @@
 ﻿using Repository.Data;
+using Microsoft.EntityFrameworkCore;
 using Domain.Models;
 using Repository.Repositories.IRepositories;
 using static Domain.Models.Booking;
@@ -10,7 +11,27 @@ namespace Repository.Repositories
         public TourRepository(AppDbContext context) : base(context)
         {
         }
+        public Tour? GetForUpdate(int id)
+        {
+            var trackedTour = _dbSet.Local
+                .FirstOrDefault(t => t.Id == id);
 
+            if (trackedTour != null)
+            {
+                _dbSet.Entry(trackedTour).State = EntityState.Detached;
+            }
+
+            return _dbSet.FirstOrDefault(t => t.Id == id);
+        }
+
+        public int GetBookedSeats(int tourId)
+        {
+            return _dbSet
+                .Where(t => t.Id == tourId)
+                .SelectMany(t => t.Bookings)    
+                .Where(b => b.Status == BookingStatus.Active)
+                .Sum(b => (int?)b.SeatCount) ?? 0;
+        }
         public List<Tour> FilterTours(string? destination,
             DateTime? startDate, DateTime? endDate, decimal? minPrice,
             decimal? maxPrice, bool isAscending)

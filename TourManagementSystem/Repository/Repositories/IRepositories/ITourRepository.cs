@@ -5,7 +5,10 @@ using Domain.Models;
 namespace Repository.Repositories.IRepositories
 {
     public interface ITourRepository : IBaseRepository<Tour> 
-    {   
+    {
+        Tour? GetForUpdate(int id);
+
+        int GetBookedSeats(int tourId);
         List<Tour> SearchTours(string keyword);
 
         List<Tour> FilterTours(
