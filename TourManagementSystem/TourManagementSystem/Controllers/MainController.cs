@@ -68,6 +68,10 @@ namespace TourManagementSystem.Controllers
                                 break;
                         }
                     }
+                    catch (OperationCanceledException)
+                    {
+                        continue;
+                    }
                     catch (EndOfStreamException)
                     {
                         return;

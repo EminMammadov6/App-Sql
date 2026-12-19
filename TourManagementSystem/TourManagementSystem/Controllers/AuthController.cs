@@ -59,6 +59,10 @@ namespace TourManagementSystem.Controllers
                 {
                     ConsoleHelper.WriteError(ex.Message);
                 }
+                catch (OperationCanceledException)
+                {
+                    ConsoleHelper.WriteError("Əməliyyat ləğv edildi.");
+                }
                 catch (EndOfStreamException)
                 {
                     return null;
@@ -70,6 +74,7 @@ namespace TourManagementSystem.Controllers
         {
             Console.WriteLine();
             Console.WriteLine("=== Qeydiyyat ===");
+            Console.WriteLine("Menyuya qayıtmaq üçün X yazıb Enter basın.");
 
             string fullName = ConsoleHelper.ReadValidated(
                 () => ConsoleHelper.ReadString("Ad və soyad: "),
@@ -114,6 +119,7 @@ namespace TourManagementSystem.Controllers
         {
             Console.WriteLine();
             Console.WriteLine("=== Giriş ===");
+            Console.WriteLine("Menyuya qayıtmaq üçün X yazıb Enter basın.");
 
             while (true)
             {

@@ -25,8 +25,8 @@ namespace TourManagementSystem.Controllers
                 {
                     ShowMenu();
 
-                    int choice = ConsoleHelper.ReadOptionalInt(
-                        "Seçiminiz (Enter - Hamısı): ") ?? (int)TourMenu.GetAll;
+                    int choice = ConsoleHelper.ReadSectionChoice(
+                        (int)TourMenu.GetAll, (int)TourMenu.Back);
 
                     switch ((TourMenu)choice)
                     {
@@ -107,7 +107,8 @@ namespace TourManagementSystem.Controllers
             Console.WriteLine("7. Turları filtrlə");
             Console.WriteLine("8. Boş yerlərin sayını göstər");
             Console.WriteLine("9. Ən çox yer bron edilmiş turları göstər");
-            Console.WriteLine("0. Əsas menyuya qayıt");
+            Console.WriteLine("0 və ya X. Əsas menyuya qayıt");
+            Console.WriteLine("Əməliyyat zamanı menyuya qayıtmaq üçün X yazıb Enter basın.");
         }
 
         private Tour ReadNewTour()

@@ -18,7 +18,28 @@ namespace TourManagementSystem.Helpers
                 throw new EndOfStreamException();
             }
 
+            CheckForCancel(input);
             return input;
+        }
+
+        private static void CheckForCancel(string input)
+        {
+            if (input.Trim().Equals("x", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new OperationCanceledException();
+            }
+        }
+
+        public static int ReadSectionChoice(int showAll, int back)
+        {
+            try
+            {
+                return ReadOptionalInt("Seçiminiz (Enter - Hamısı): ") ?? showAll;
+            }
+            catch (OperationCanceledException)
+            {
+                return back;
+            }
         }
 
         public static T ReadValidated<T>(Func<T> read, Action<T> validate)
@@ -230,6 +251,11 @@ namespace TourManagementSystem.Helpers
 
         public static string ReadPassword(string message)
         {
+            if (Console.IsInputRedirected)
+            {
+                return ReadString(message);
+            }
+
             Console.Write(message);
 
             StringBuilder password = new StringBuilder();
@@ -259,7 +285,9 @@ namespace TourManagementSystem.Helpers
                 }
             }
 
-            return password.ToString();
+            string input = password.ToString();
+            CheckForCancel(input);
+            return input;
         }
 
         public static bool ReadSortDirection()
