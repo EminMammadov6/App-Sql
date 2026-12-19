@@ -1,5 +1,6 @@
 ﻿using Domain.Models;
 using Microsoft.AspNetCore.Identity;
+using Repository.Data;
 using Repository.Repositories;
 using Repository.Repositories.IRepositories;
 using Service.Services;
@@ -16,11 +17,13 @@ namespace TourManagementSystem
             Console.OutputEncoding = Encoding.UTF8;
             Console.InputEncoding = Encoding.UTF8;
 
-            IUserRepository userRepository = new UserRepository();
+            using AppDbContext context = new AppDbContext();
 
-            ITourRepository tourRepository = new TourRepository();
+            IUserRepository userRepository = new UserRepository(context);
 
-            IBookingRepository bookingRepository = new BookingRepository();
+            ITourRepository tourRepository = new TourRepository(context);
+
+            IBookingRepository bookingRepository = new BookingRepository(context);
 
             IPasswordHasher<User> passwordHasher = new PasswordHasher<User>();
 

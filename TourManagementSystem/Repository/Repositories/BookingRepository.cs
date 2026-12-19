@@ -1,5 +1,5 @@
 ﻿
-
+using Repository.Data;
 using Domain.Models;
 using Repository.Repositories.IRepositories;
 using static Domain.Models.Booking;
@@ -8,7 +8,9 @@ namespace Repository.Repositories
 {
     public class BookingRepository : BaseRepository<Booking>, IBookingRepository
     {
-        public BookingRepository() : base(new Data.AppDbContext()) { }
+        public BookingRepository(AppDbContext context) : base(context)
+        {
+        }
         public List<Booking> GetBookingsByTour(int tourId)
         {
             return _dbSet

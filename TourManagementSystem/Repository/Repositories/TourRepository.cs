@@ -1,4 +1,5 @@
-﻿using Domain.Models;
+﻿using Repository.Data;
+using Domain.Models;
 using Repository.Repositories.IRepositories;
 using static Domain.Models.Booking;
 
@@ -6,7 +7,9 @@ namespace Repository.Repositories
 {
     public class TourRepository : BaseRepository<Tour>, ITourRepository
     {
-        public TourRepository() : base(new Data.AppDbContext()) { }
+        public TourRepository(AppDbContext context) : base(context)
+        {
+        }
 
         public List<Tour> FilterTours(string? destination,
             DateTime? startDate, DateTime? endDate, decimal? minPrice,
