@@ -40,13 +40,46 @@ namespace Service.Helpers.Validations
 
             if (email.Length > 254 ||
                 !MailAddress.TryCreate(email, out var address) ||
-                address.Address != email ||
-                !address.Host.Contains('.') ||
-                address.Host.StartsWith('.') ||
-                address.Host.EndsWith('.'))
+                address.Address != email)
             {
                 throw new ValidationException(
                     ExceptionMessages.InvalidEmail);
+            }
+
+            string user = address.User;
+            string host = address.Host;
+
+            if (user.StartsWith('.') ||
+                user.EndsWith('.') ||
+                user.Contains("..") ||
+                user.Length > 64)
+            {
+                throw new ValidationException(
+                    ExceptionMessages.InvalidEmail);
+            }
+
+            if (!host.Contains('.') ||
+                host.StartsWith('.') ||
+                host.EndsWith('.') ||
+                host.Contains(".."))
+            {
+                throw new ValidationException(
+                    ExceptionMessages.InvalidEmail);
+            }
+
+            string[] parts = host.Split('.');
+
+            foreach (string part in parts)
+            {
+                if (part.Length == 0 ||
+                    part.Length > 63 ||
+                    part.StartsWith('-') ||
+                    part.EndsWith('-') ||
+                    !Regex.IsMatch(part, @"^[\p{L}\p{Nd}-]+$"))
+                {
+                    throw new ValidationException(
+                        ExceptionMessages.InvalidEmail);
+                }
             }
         }
         private static void ValidatePassword(string password)
