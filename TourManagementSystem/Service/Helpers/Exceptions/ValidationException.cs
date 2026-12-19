@@ -2,7 +2,7 @@
 
 namespace Service.Helpers.Exceptions
 {
-    internal class ValidationException : Exception
+    public class ValidationException : Exception
     {
         public ValidationException(string message) : base(message) { }
     
