@@ -6,7 +6,6 @@ using Service.Helpers.Constants;
 using Service.Helpers.Exceptions;
 using Service.Helpers.Validations;
 using Service.Services.IServices;
-using static Domain.Models.Booking;
 
 namespace Service.Services
 {

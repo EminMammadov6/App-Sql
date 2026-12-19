@@ -1,12 +1,16 @@
 ﻿using Domain.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Repository.Data;
 using Repository.Repositories;
 using Repository.Repositories.IRepositories;
+using Service.Helpers.Constants;
 using Service.Services;
 using Service.Services.IServices;
+using System.Data.Common;
 using System.Text;
 using TourManagementSystem.Controllers;
+using TourManagementSystem.Helpers;
 
 namespace TourManagementSystem
 {
@@ -17,42 +21,72 @@ namespace TourManagementSystem
             Console.OutputEncoding = Encoding.UTF8;
             Console.InputEncoding = Encoding.UTF8;
 
-            using AppDbContext context = new AppDbContext();
+            try
+            {
+                using AppDbContext context = new AppDbContext();
 
-            IUserRepository userRepository = new UserRepository(context);
+                if (!context.Database.CanConnect())
+                {
+                    ConsoleHelper.WriteError(
+                        ExceptionMessages.DatabaseConnectionError);
 
-            ITourRepository tourRepository = new TourRepository(context);
+                    return;
+                }
 
-            IBookingRepository bookingRepository = new BookingRepository(context);
+                IUserRepository userRepository =
+                    new UserRepository(context);
 
-            IPasswordHasher<User> passwordHasher = new PasswordHasher<User>();
+                ITourRepository tourRepository =
+                    new TourRepository(context);
 
-            IAuthService authService = new AuthService(
-                userRepository,
-                passwordHasher);
+                IBookingRepository bookingRepository =
+                    new BookingRepository(context);
 
-            ITourService tourService = new TourService(
-                tourRepository);
+                IPasswordHasher<User> passwordHasher =
+                    new PasswordHasher<User>();
 
-            IBookingService bookingService = new BookingService(
-                bookingRepository,
-                tourService);
+                IAuthService authService = new AuthService(
+                    userRepository,
+                    passwordHasher);
 
-            AuthController authController = new AuthController(
-                authService);
+                ITourService tourService = new TourService(
+                    tourRepository);
 
-            TourController tourController = new TourController(
-                tourService);
+                IBookingService bookingService = new BookingService(
+                    bookingRepository,
+                    tourService);
 
-            BookingController bookingController = new BookingController(
-                bookingService);
+                AuthController authController = new AuthController(
+                    authService);
 
-            MainController mainController = new MainController(
-                authController,
-                tourController,
-                bookingController);
+                TourController tourController = new TourController(
+                    tourService);
 
-            mainController.Run();
+                BookingController bookingController =
+                    new BookingController(bookingService);
+
+                MainController mainController = new MainController(
+                    authController,
+                    tourController,
+                    bookingController);
+
+                mainController.Run();
+            }
+            catch (DbUpdateException)
+            {
+                ConsoleHelper.WriteError(
+                    ExceptionMessages.DatabaseUpdateError);
+            }
+            catch (DbException)
+            {
+                ConsoleHelper.WriteError(
+                    ExceptionMessages.DatabaseOperationError);
+            }
+            catch (PlatformNotSupportedException)
+            {
+                ConsoleHelper.WriteError(
+                    ExceptionMessages.DatabaseConnectionError);
+            }
         }
     }
 }

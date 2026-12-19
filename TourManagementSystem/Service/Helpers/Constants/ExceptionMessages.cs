@@ -12,7 +12,8 @@
         public const string TourNotFound = "Tur tapılmadı.";
         public const string TourNameRequired = "Turun adı boş ola bilməz.";
         public const string DestinationRequired = "İstiqamət boş ola bilməz.";
-        public const string InvalidPrice = "Qiymət müsbət olmalıdır.";
+        public const string InvalidPrice =
+       "Qiymət 0.01 ilə 99999999.99 AZN arasında olmalı və ən çox 2 onluq rəqəm saxlamalıdır.";
         public const string InvalidCapacity = "Tutum müsbət olmalıdır.";
         public const string TourHasBookings = "Rezervasiyası olan tur silinə bilməz.";
         public const string InvalidTopCount = "Nəticə sayı müsbət olmalıdır.";
@@ -37,5 +38,15 @@
         public const string ConfirmPasswordRequired = "Şifrə təsdiqi boş ola bilməz.";
         public const string PasswordMismatch = "Şifrələr uyğun gəlmir.";
         public const string InvalidCredentials = "E-poçt və ya şifrə yanlışdır";
+
+
+        public const string DatabaseConnectionError =
+    "Verilənlər bazasına qoşulmaq mümkün olmadı. Bağlantını yoxlayın.";
+
+        public const string DatabaseUpdateError =
+            "Məlumatların bazada saxlanılması zamanı xəta baş verdi.";
+
+        public const string DatabaseOperationError =
+            "Verilənlər bazasında əməliyyat zamanı xəta baş verdi.";
     }
 }
