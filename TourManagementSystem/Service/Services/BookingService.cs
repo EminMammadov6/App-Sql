@@ -104,9 +104,19 @@ namespace Service.Services
 
         public void Update(Booking booking)
         {
+            BookingValidator.ValidateId(booking.Id);
+
+            var existingBooking = _bookingRepository
+                .GetForUpdate(booking.Id);
+
+            if (existingBooking == null)
+            {
+                throw new NotFoundException(
+                    ExceptionMessages.BookingNotFound);
+            }
+
             BookingValidator.Validate(booking);
 
-            var existingBooking = GetById(booking.Id);
             int availableSeats = _tourService
                 .GetAvailableSeats(booking.TourId);
 
@@ -116,12 +126,14 @@ namespace Service.Services
                 {
                     availableSeats += existingBooking.SeatCount;
                 }
+
                 if (booking.SeatCount > availableSeats)
                 {
                     throw new ValidationException(
                         ExceptionMessages.NotEnoughSeats);
                 }
             }
+
             existingBooking.CustomerName = booking.CustomerName.Trim();
             existingBooking.SeatCount = booking.SeatCount;
             existingBooking.TourId = booking.TourId;

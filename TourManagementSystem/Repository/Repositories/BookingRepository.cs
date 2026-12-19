@@ -1,6 +1,6 @@
-﻿
+﻿using Domain.Models;
+using Microsoft.EntityFrameworkCore;
 using Repository.Data;
-using Domain.Models;
 using Repository.Repositories.IRepositories;
 using static Domain.Models.Booking;
 
@@ -68,9 +68,18 @@ namespace Repository.Repositories
 
             Update(booking);
 
+        }
+        public Booking? GetForUpdate(int id)
+        {
+            var trackedBooking = _dbSet.Local
+                .FirstOrDefault(b => b.Id == id);
 
+            if (trackedBooking != null)
+            {
+                _dbSet.Entry(trackedBooking).State = EntityState.Detached;
+            }
 
-
+            return _dbSet.FirstOrDefault(b => b.Id == id);
         }
 
     }

@@ -19,5 +19,7 @@ namespace Repository.Repositories.IRepositories
 
         void CancelBooking(int bookingId);
 
+        Booking? GetForUpdate(int id);
+
     }
 }
